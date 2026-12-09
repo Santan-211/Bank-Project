@@ -10,6 +10,7 @@ import transactionRoutes from './routes/transactions.js';
 import loanRoutes from './routes/loans.js';
 import productRoutes from './routes/products.js';
 import adminRoutes from './routes/admin.js';
+import friendRoutes from './routes/friends.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,6 +26,7 @@ app.use('/api/transactions', transactionRoutes);
 app.use('/api/loans', loanRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/friends', friendRoutes);
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 app.use(express.static(frontendDist));
 app.get('*', (req, res, next) => {

@@ -360,3 +360,88 @@ body { background: #f4f6fb; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Nexus visual identity */
+:root {
+  --ink: #172322;
+  --muted: #77827d;
+  --green: #526f35;
+  --green-dark: #3c5327;
+  --line: #e5eae4;
+  background: #f3f5f1;
+}
+body { background: #f3f5f1; color: var(--ink); }
+.auth-aside { background: radial-gradient(ellipse at 85% 15%, #b8f36b28 0, transparent 35%), linear-gradient(150deg, #10191b, #172927 70%, #203b32); }
+.auth-aside::after { border-color: #b8f36b20; box-shadow: 0 0 0 55px #b8f36b0b, 0 0 0 110px #b8f36b07; }
+.auth-pitch .eyebrow { color: #b8f36b; }
+.auth-note span, .support-card a { color: #a8dc68; }
+.auth-content { background: linear-gradient(145deg, #fff 0%, #f5f7f3 100%); }
+.brand-mark { background: #e8f2dc; color: #4c672f; }
+.form-control:focus, .form-select:focus { border-color: #90b85d; box-shadow: 0 0 0 3px #6d96321a !important; }
+.btn-primary { background: #526f35; border-color: #526f35; box-shadow: 0 5px 12px #526f3528; }
+.btn-primary:hover, .btn-primary:focus { background: #3c5327; border-color: #3c5327; box-shadow: 0 7px 16px #526f3538; }
+.nav-item.active { color: #48652e; background: #eef4e7; }
+.nav-item:hover { color: #48652e; background: #f2f6ed; }
+.support-card { border-color: #e5ebdf; background: linear-gradient(145deg, #fbfcf9, #f1f5eb); }
+.main-area { background: radial-gradient(ellipse at 75% 0, #e6eddd80 0, transparent 38%), #f3f5f1; }
+.page-heading h1, .section-heading h2, .form-card h2, .subheading { color: #172322; }
+.eyebrow { color: #758379; }
+.balance-card { background: radial-gradient(circle at 82% 12%, #b8f36b24 0, transparent 24%), linear-gradient(115deg, #10191b, #18302a 64%, #315138); box-shadow: 0 16px 35px #17322630; }
+.balance-card::before { border-color: #b8f36b20; box-shadow: 0 0 0 28px #b8f36b0b, 0 0 0 57px #b8f36b07; }
+.balance-card small b { border-color: #b8f36b50; }
+.balance-actions .btn-light { color: #192719; background: #c5f47d; }
+.balance-actions .btn-outline-light:hover { color: #192719; background: #c5f47d; }
+.stat-icon.mint, .quick-action > span, .form-card-icon { color: #526f35; background: #edf4e5; }
+.text-link { color: #526f35; }
+.tx-icon.positive { color: #526f35; background: #edf4e5; }
+.quick-action:hover { color: #526f35; border-color: #c9d9b7; }
+.recipient-confirm { border-color: #dfe9d5; background: #f8fbf4; }
+.avatar { color: #526f35; background: #edf4e5; }
+.bill-tabs button.selected { color: #526f35; }
+.progress-bar { background: linear-gradient(90deg, #638a3d, #b8e777); }
+.password-toggle:hover { background: #edf4e5; color: #526f35; }
+.money-input .form-control:focus { border-color: #90b85d; }
+.money-input-currency { color: #758379; }
+.detail-emblem { color: #526f35; background: #edf4e5; }
+
+/* Friends and peer payments */
+.friends-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(290px, .75fr); gap: 18px; align-items: start; margin-bottom: 20px; }
+.friends-panel, .request-panel { padding: 22px; }
+.friends-panel .section-heading, .request-panel .section-heading { margin: 0 0 18px; }
+.friends-panel .section-heading h2, .request-panel .section-heading h2 { margin: 5px 0 0; font-size: 18px; }
+.count-badge { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 5px; border-radius: 50%; background: #f1e8fa; color: #745397; font: 700 11px 'DM Sans', sans-serif; vertical-align: 2px; }
+.friend-add { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
+.friend-add .form-label { margin: 0; }
+.friend-add .btn { height: 44px; }
+.friend-list { padding-top: 5px; }
+.friend-row, .request-row, .money-request-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid #eff1ed; }
+.friend-row:last-child, .request-row:last-child, .money-request-row:last-child { border-bottom: 0; }
+.friend-name, .money-request-copy, .request-row > div:first-child { min-width: 0; flex: 1; }
+.friend-name strong, .friend-name small, .request-row small, .money-request-copy small { display: block; }
+.friend-name strong, .request-row strong, .money-request-copy strong { font-size: 12px; }
+.friend-name small, .request-row small, .money-request-copy small { margin-top: 3px; color: var(--muted); font-size: 10px; }
+.icon-button { width: 29px; height: 29px; border: 0; border-radius: 50%; background: transparent; color: #8c9690; font-size: 20px; }
+.icon-button:hover { background: #f8eded; color: #a44d52; }
+.money-request-card { padding: 23px; }
+.money-request-card h2 { margin: 7px 0; font-size: 20px; }
+.money-request-card > .muted { margin-bottom: 19px; font-size: 11px; line-height: 1.6; }
+.money-request-card .form-label { margin-bottom: 13px; }
+.request-panel { margin-bottom: 18px; }
+.request-symbol { width: 35px; height: 35px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 11px; background: #f2eafb; color: #755399; font-weight: 700; }
+.status-pill.paid { color: #27634b; background: #e6f3eb; }
+.status-pill.declined { color: #975351; background: #faecea; }
+.friends-panel, .request-panel, .money-request-card { box-shadow: 0 8px 25px #29243c08; }
+.app-shell { background: #f8f7fb; }
+.main-area { background: radial-gradient(ellipse at 84% 0, #efe8f880 0, transparent 33%), #f8f7fb; }
+.sidebar { background: #fdfcff; }
+.balance-card { background: radial-gradient(circle at 80% 0, #ceabef28 0, transparent 28%), linear-gradient(115deg, #302340, #453252 65%, #72537e); }
+.balance-actions .btn-light { background: #ead8fa; color: #392949; }
+.nav-item.active { color: #67477f; background: #f1e8fa; }
+.nav-item:hover, .text-link { color: #745397; }
+.btn-primary { background: #67477f; border-color: #67477f; }
+.btn-primary:hover, .btn-primary:focus { background: #503463; border-color: #503463; }
+.form-control:focus, .form-select:focus { border-color: #a987c4; }
+.stat-icon.mint, .quick-action > span, .form-card-icon, .avatar { color: #67477f; background: #f1e8fa; }
+.quick-action:hover { color: #67477f; border-color: #d8c8e6; }
+@media (max-width: 900px) { .friends-grid { grid-template-columns: 1fr; } }
+@media (max-width: 580px) { .friends-panel, .request-panel { padding: 16px; } .friend-add { grid-template-columns: 1fr; } .friend-add .btn { width: 100%; } .money-request-row { flex-wrap: wrap; } .money-request-copy { flex-basis: calc(100% - 55px); } }

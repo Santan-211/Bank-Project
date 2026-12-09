@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
   dateOfBirth: { type: Date, required: true },
   password: { type: String, required: true, select: false },
   accountNumber: { type: String, required: true, unique: true },
+  friends: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   balance: { type: Number, default: 0, min: 0 },
   role: { type: String, enum: ['USER', 'ADMIN'], default: 'USER' },
   status: { type: String, enum: ['ACTIVE', 'SUSPENDED', 'DEACTIVATED'], default: 'ACTIVE' }

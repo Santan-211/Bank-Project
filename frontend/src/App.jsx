@@ -119,7 +119,7 @@ function AuthPage({ mode, onAuth }) {
 }
 
 const userNav = [
-  ['Dashboard', '/dashboard', 'home'], ['My Account', '/account', 'account'], ['Transactions', '/transactions', 'activity'],
+  ['Dashboard', '/dashboard', 'home'], ['My Account', '/account', 'account'], ['Friends & requests', '/friends', 'customers'], ['Transactions', '/transactions', 'activity'],
   ['Deposit', '/deposit', 'deposit'], ['Withdraw', '/withdraw', 'withdraw'], ['Transfer', '/transfer', 'transfer'],
   ['Pay Bills', '/bills', 'bills'], ['Loans', '/loans', 'loan'], ['Savings', '/savings', 'savings'],
   ['Fixed Deposit', '/fixed-deposit', 'fixed'], ['Settings', '/settings', 'settings']
@@ -142,6 +142,7 @@ function Workspace({ user, onUser, onSignOut }) {
         <Route path="/deposit" element={<MoneyAction title="Deposit" description="Request a simulated deposit. Funds are credited only after an administrator reviews and approves it." action="Request deposit" endpoint="/transactions/deposit" type="deposit" />} />
         <Route path="/withdraw" element={<MoneyAction title="Withdraw" description="Move money out of your account." action="Withdraw funds" endpoint="/transactions/withdraw" type="withdraw" />} />
         <Route path="/transfer" element={<Transfer />} />
+        <Route path="/friends" element={<Friends />} />
         <Route path="/bills" element={<Bills />} />
         <Route path="/loans" element={<Loans />} />
         <Route path="/savings" element={<Savings />} />
@@ -254,6 +255,64 @@ function Transfer() {
     setBusy(false);
   }
   return <><PageHeading eyebrow="MOVE MONEY" title="Transfer" description="Send funds securely to another Nexus account." /><Notice notice={notice} setNotice={setNotice} /><div className="form-card"><div className="form-card-icon"><Icon name="transfer" /></div><h2>Make a transfer</h2><form onSubmit={submit}><label className="form-label">Recipient account number<div className="input-group"><input className="form-control" inputMode="numeric" maxLength="10" value={accountNumber} onChange={(event) => { setAccountNumber(event.target.value.replace(/\D/g, '')); setRecipient(null); }} placeholder="10-digit account number" required /><button className="btn btn-outline-secondary" type="button" disabled={accountNumber.length !== 10} onClick={lookup}>Verify</button></div></label>{recipient && <div className="recipient-confirm"><span className="avatar">{recipient.firstName[0]}{recipient.lastName[0]}</span><div><strong>{recipient.firstName} {recipient.lastName}</strong><small>Verified recipient · {recipient.accountNumber}</small></div><span className="verified">✓</span></div>}<label className="form-label mt-3">Amount<AmountInput className="amount-input" required value={amount} onChange={setAmount} placeholder="0.00" /></label><button className="btn btn-primary w-100 mt-4" disabled={busy || !recipient}>{busy ? 'Processing…' : 'Review and transfer'} <span>→</span></button></form></div></>;
+}
+
+function Friends() {
+  const { notice, setNotice, run } = useNotice();
+  const [data, setData] = useState({ friends: [], incoming: [], outgoing: [] });
+  const [requests, setRequests] = useState([]);
+  const [email, setEmail] = useState('');
+  const [money, setMoney] = useState({ friendId: '', amount: '', note: '' });
+  const [busy, setBusy] = useState(false);
+  async function load() {
+    try {
+      const [friendsResult, requestsResult] = await Promise.all([api.get('/friends'), api.get('/friends/money-requests')]);
+      setData(friendsResult.data); setRequests(requestsResult.data.requests);
+    } catch (error) { setNotice({ type: 'error', text: getErrorMessage(error) }); }
+  }
+  useEffect(() => { load(); }, []);
+  async function addFriend(event) {
+    event.preventDefault(); const result = await run(() => api.post('/friends/requests', { email }));
+    if (result) { setEmail(''); load(); }
+  }
+  async function friendAction(request, status) {
+    const result = await run(() => api.patch(`/friends/requests/${request._id}`, { status })); if (result) load();
+  }
+  async function moneyAction(request, status) {
+    if (status === 'PAID' && !window.confirm(`Pay ${currency.format(request.amount)} to ${request.requester.firstName} ${request.requester.lastName}?`)) return;
+    setBusy(true); const result = await run(() => api.patch(`/friends/money-requests/${request._id}`, { status })); if (result) load(); setBusy(false);
+  }
+  async function sendMoneyRequest(event) {
+    event.preventDefault(); const result = await run(() => api.post('/friends/money-requests', { ...money, amount: Number(money.amount) }));
+    if (result) { setMoney({ friendId: '', amount: '', note: '' }); load(); }
+  }
+  async function sendToFriend() {
+    const friend = data.friends.find((item) => item._id === money.friendId);
+    if (!friend || !money.amount) return;
+    if (!window.confirm(`Send ${currency.format(Number(money.amount))} to ${fullName(friend)} now?`)) return;
+    setBusy(true);
+    const result = await run(() => api.post('/transactions/transfer', { accountNumber: friend.accountNumber, amount: Number(money.amount) }));
+    if (result) setMoney({ friendId: '', amount: '', note: '' });
+    setBusy(false);
+  }
+  async function removeFriend(friend) {
+    if (!window.confirm(`Remove ${friend.firstName} ${friend.lastName} from your friends?`)) return;
+    const result = await run(() => api.delete(`/friends/${friend._id}`)); if (result) load();
+  }
+  const fullName = (person) => person ? `${person.firstName} ${person.lastName}` : 'Former customer';
+  return <>
+    <PageHeading eyebrow="YOUR PEOPLE" title="Friends & money" description="Connect with people you know, then send or request money in a few taps." />
+    <Notice notice={notice} setNotice={setNotice} />
+    <div className="friends-grid">
+      <section className="panel friends-panel"><div className="section-heading"><div><span className="eyebrow">YOUR CIRCLE</span><h2>Friends <span className="count-badge">{data.friends.length}</span></h2></div></div>
+        <form className="friend-add" onSubmit={addFriend}><label className="form-label">Invite by email<input className="form-control" type="email" required placeholder="friend@example.com" value={email} onChange={(event) => setEmail(event.target.value)} /></label><button className="btn btn-primary" type="submit">Send invite</button></form>
+        {data.friends.length ? <div className="friend-list">{data.friends.map((friend) => <div className="friend-row" key={friend._id}><span className="avatar">{friend.firstName[0]}{friend.lastName[0]}</span><div className="friend-name"><strong>{fullName(friend)}</strong><small>{friend.email}</small></div><button className="btn btn-sm btn-outline-secondary" onClick={() => setMoney((current) => ({ ...current, friendId: friend._id }))}>Request</button><button aria-label={`Remove ${fullName(friend)}`} className="icon-button" onClick={() => removeFriend(friend)}>×</button></div>)}</div> : <div className="empty-state"><strong>Your circle starts here</strong><p>Invite a friend by email. They’ll need an active Nexus account.</p></div>}
+      </section>
+      <section className="form-card money-request-card"><span className="eyebrow">PAY A FRIEND</span><h2>Send or request</h2><p className="muted">Send now, or ask your friend to approve a payment request.</p><form onSubmit={sendMoneyRequest}><label className="form-label">Friend<select className="form-select" required value={money.friendId} onChange={(event) => setMoney({ ...money, friendId: event.target.value })}><option value="">Choose a friend</option>{data.friends.map((friend) => <option key={friend._id} value={friend._id}>{fullName(friend)}</option>)}</select></label><label className="form-label">Amount<AmountInput required value={money.amount} onChange={(amount) => setMoney({ ...money, amount })} placeholder="0.00" /></label><label className="form-label">Note <span className="muted">(optional)</span><input className="form-control" maxLength="160" value={money.note} onChange={(event) => setMoney({ ...money, note: event.target.value })} placeholder="Dinner, tickets…" /></label><button className="btn btn-primary w-100" disabled={!data.friends.length || busy}>Request money <span>→</span></button><button className="btn btn-outline-primary w-100 mt-2" type="button" disabled={!data.friends.length || !money.amount || busy} onClick={sendToFriend}>Send now <span>→</span></button></form></section>
+    </div>
+    {(data.incoming.length > 0 || data.outgoing.length > 0) && <section className="panel request-panel"><div className="section-heading"><div><span className="eyebrow">CONNECTIONS</span><h2>Friend requests</h2></div></div>{[...data.incoming.map((request) => ({ ...request, incoming: true })), ...data.outgoing.map((request) => ({ ...request, incoming: false }))].map((request) => <div className="request-row" key={request._id}><div><strong>{fullName(request.incoming ? request.from : request.to)}</strong><small>{request.incoming ? 'Wants to connect with you' : 'Invitation sent · awaiting reply'}</small></div>{request.incoming ? <div className="d-flex gap-2"><button className="btn btn-sm btn-primary" onClick={() => friendAction(request, 'ACCEPTED')}>Accept</button><button className="btn btn-sm btn-outline-secondary" onClick={() => friendAction(request, 'DECLINED')}>Decline</button></div> : <span className="status-pill pending">PENDING</span>}</div>)}</section>}
+    <section className="panel request-panel"><div className="section-heading"><div><span className="eyebrow">PAYMENTS BETWEEN FRIENDS</span><h2>Money requests</h2></div></div>{requests.length === 0 ? <div className="empty-state"><strong>No requests yet</strong><p>Requests you send or receive will show up here.</p></div> : <div className="money-request-list">{requests.map((request) => { const incoming = String(request.recipient?._id) === String(data.currentUserId); return <div className="money-request-row" key={request._id}><div className="request-symbol">{request.status === 'PAID' ? '✓' : '₦'}</div><div className="money-request-copy"><strong>{request.status === 'PAID' ? 'Paid' : incoming ? 'You owe' : 'You requested'} {currency.format(request.amount)}</strong><small>{request.status === 'PAID' ? `${fullName(request.requester)} · paid` : incoming ? `From ${fullName(request.requester)}` : `To ${fullName(request.recipient)}`}{request.note ? ` · ${request.note}` : ''}</small></div><span className={`status-pill ${request.status.toLowerCase()}`}>{request.status}</span>{request.status === 'PENDING' && incoming && <div className="d-flex gap-2"><button className="btn btn-sm btn-primary" disabled={busy} onClick={() => moneyAction(request, 'PAID')}>Pay</button><button className="btn btn-sm btn-outline-secondary" disabled={busy} onClick={() => moneyAction(request, 'DECLINED')}>Decline</button></div>}</div>; })}</div>}</section>
+  </>;
 }
 
 function Bills() {
