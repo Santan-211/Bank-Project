@@ -101,8 +101,8 @@ function AuthPage({ mode, onAuth }) {
     ? <PasswordField key={name} label={label} required={required} autoComplete={name === 'confirmPassword' ? 'new-password' : register ? 'new-password' : 'current-password'} value={form[name]} onChange={(event) => setForm({ ...form, [name]: event.target.value })} />
     : <label className="form-label" key={name}>{label}<input className="form-control" type={type} required={required} value={form[name] || ''} onChange={(event) => setForm({ ...form, [name]: event.target.value })} /></label>;
   return <main className="auth-page">
-    <section className="auth-aside"><div className="brand"><span className="brand-mark">C</span> cedar</div><div className="auth-pitch"><span className="eyebrow">MONEY, MADE CLEAR</span><h1>Your finances.<br />Moving forward.</h1><p>One calm place to manage your everyday banking, savings and plans.</p><div className="auth-note">Built for your next chapter <span>↗</span></div></div><div className="aside-footer">A smarter way to bank · Nigeria</div></section>
-    <section className="auth-content"><div className="auth-form-wrap"><span className="eyebrow">{register ? 'GET STARTED' : 'WELCOME BACK'}</span><h2>{register ? 'Open your account' : 'Sign in to Cedar'}</h2><p className="muted">{register ? 'A better banking experience begins here.' : 'Enter your details to access your account.'}</p>
+    <section className="auth-aside"><div className="brand"><span className="brand-mark">N</span> nexus</div><div className="auth-pitch"><span className="eyebrow">MONEY, MOVING FORWARD</span><h1>Your finances.<br />In sync.</h1><p>One clear place for everyday banking, savings and the goals ahead.</p><div className="auth-note">A better rhythm for your money <span>↗</span></div></div><div className="aside-footer">Nexus digital banking · Nigeria</div></section>
+    <section className="auth-content"><div className="auth-form-wrap"><span className="eyebrow">{register ? 'GET STARTED' : 'WELCOME BACK'}</span><h2>{register ? 'Open your account' : 'Sign in to Nexus'}</h2><p className="muted">{register ? 'A better banking experience begins here.' : 'Enter your details to access your account.'}</p>
       {error && <div className="alert alert-danger py-2">{error}</div>}
       <form onSubmit={submit} className="auth-form">
         {register && <div className="form-row">{field('firstName', 'First name')}{field('lastName', 'Last name')}</div>}
@@ -112,7 +112,7 @@ function AuthPage({ mode, onAuth }) {
         {register && field('confirmPassword', 'Confirm password', 'password')}
         <button className="btn btn-primary w-100 mt-2" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'} <span>→</span></button>
       </form>
-      <p className="auth-switch">{register ? 'Already banking with us?' : 'New to Cedar?'} <Link to={register ? '/login' : '/register'}>{register ? 'Sign in' : 'Create an account'}</Link></p>
+      <p className="auth-switch">{register ? 'Already banking with us?' : 'New to Nexus?'} <Link to={register ? '/login' : '/register'}>{register ? 'Sign in' : 'Create an account'}</Link></p>
       <p className="fine-print">Secure demo environment. Deposits and bill payments are simulated.</p>
     </div></section>
   </main>;
@@ -129,12 +129,12 @@ function Workspace({ user, onUser, onSignOut }) {
   const admin = user.role === 'ADMIN';
   return <div className="app-shell">
     <aside className="sidebar">
-      <Link to={admin ? '/admin' : '/dashboard'} className="brand"><span className="brand-mark">C</span> cedar</Link>
+      <Link to={admin ? '/admin' : '/dashboard'} className="brand"><span className="brand-mark">N</span> nexus</Link>
       <div className="sidebar-section">{admin ? 'ADMINISTRATION' : 'YOUR BANK'}</div>
       {(admin ? [['Overview', '/admin', 'overview'], ['Customers', '/admin/users', 'customers'], ['Deposit approvals', '/admin/deposits', 'deposit'], ['Transactions', '/admin/transactions', 'activity'], ['Loan requests', '/admin/loans', 'loan'], ['Savings & deposits', '/admin/products', 'savings']] : userNav).map(([label, path, icon]) => <NavLink key={path} to={path} end={path === '/admin'} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}><span className="nav-icon"><Icon name={icon} size={17} /></span>{label}</NavLink>)}
       <div className="sidebar-bottom"><div className="support-card"><span>Need a hand?</span><small>Our team is here for you.</small><a href="mailto:support@example.com">Contact support <Icon name="arrow" size={13} /></a></div><button className="nav-item signout" onClick={onSignOut}><span className="nav-icon"><Icon name="logout" size={17} /></span> Sign out</button></div>
     </aside>
-    <main className="main-area"><header className="topbar"><div className="mobile-brand"><span className="brand-mark">C</span> cedar</div><span className="topbar-date">{new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' })}</span><div className="user-chip"><span className="avatar">{user.firstName?.[0]}{user.lastName?.[0]}</span><div><strong>{user.firstName} {user.lastName}</strong><small>{admin ? 'Administrator' : 'Personal account'}</small></div></div></header>
+    <main className="main-area"><header className="topbar"><div className="mobile-brand"><span className="brand-mark">N</span> nexus</div><span className="topbar-date">{new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' })}</span><div className="user-chip"><span className="avatar">{user.firstName?.[0]}{user.lastName?.[0]}</span><div><strong>{user.firstName} {user.lastName}</strong><small>{admin ? 'Administrator' : 'Personal account'}</small></div></div></header>
       <div className="content"><Routes>
         <Route path="/dashboard" element={<Dashboard user={user} />} />
         <Route path="/account" element={<Account user={user} />} />
@@ -215,7 +215,7 @@ function TransactionTable({ transactions, admin = false }) {
 }
 
 function Account({ user }) {
-  return <><PageHeading eyebrow="MY ACCOUNT" title="Account details" description="Your account information and current status." /><div className="panel account-detail"><div className="detail-emblem">C</div><h2>{user.firstName} {user.lastName}</h2><p className="muted">Cedar everyday account</p><div className="detail-grid">{[['Account number',user.accountNumber],['Email',user.email],['Phone',user.phone],['Date of birth',formatDate(user.dateOfBirth)],['Account type','Personal'],['Status',user.status]].map(([key,value])=><div key={key}><small>{key}</small><strong>{value}</strong></div>)}</div></div></>;
+  return <><PageHeading eyebrow="MY ACCOUNT" title="Account details" description="Your account information and current status." /><div className="panel account-detail"><div className="detail-emblem">N</div><h2>{user.firstName} {user.lastName}</h2><p className="muted">Nexus everyday account</p><div className="detail-grid">{[['Account number',user.accountNumber],['Email',user.email],['Phone',user.phone],['Date of birth',formatDate(user.dateOfBirth)],['Account type','Personal'],['Status',user.status]].map(([key,value])=><div key={key}><small>{key}</small><strong>{value}</strong></div>)}</div></div></>;
 }
 
 function Transactions() {
@@ -253,7 +253,7 @@ function Transfer() {
     if (result) { setAmount(''); setRecipient(null); setAccountNumber(''); }
     setBusy(false);
   }
-  return <><PageHeading eyebrow="MOVE MONEY" title="Transfer" description="Send funds securely to another Cedar account." /><Notice notice={notice} setNotice={setNotice} /><div className="form-card"><div className="form-card-icon"><Icon name="transfer" /></div><h2>Make a transfer</h2><form onSubmit={submit}><label className="form-label">Recipient account number<div className="input-group"><input className="form-control" inputMode="numeric" maxLength="10" value={accountNumber} onChange={(event) => { setAccountNumber(event.target.value.replace(/\D/g, '')); setRecipient(null); }} placeholder="10-digit account number" required /><button className="btn btn-outline-secondary" type="button" disabled={accountNumber.length !== 10} onClick={lookup}>Verify</button></div></label>{recipient && <div className="recipient-confirm"><span className="avatar">{recipient.firstName[0]}{recipient.lastName[0]}</span><div><strong>{recipient.firstName} {recipient.lastName}</strong><small>Verified recipient · {recipient.accountNumber}</small></div><span className="verified">✓</span></div>}<label className="form-label mt-3">Amount<AmountInput className="amount-input" required value={amount} onChange={setAmount} placeholder="0.00" /></label><button className="btn btn-primary w-100 mt-4" disabled={busy || !recipient}>{busy ? 'Processing…' : 'Review and transfer'} <span>→</span></button></form></div></>;
+  return <><PageHeading eyebrow="MOVE MONEY" title="Transfer" description="Send funds securely to another Nexus account." /><Notice notice={notice} setNotice={setNotice} /><div className="form-card"><div className="form-card-icon"><Icon name="transfer" /></div><h2>Make a transfer</h2><form onSubmit={submit}><label className="form-label">Recipient account number<div className="input-group"><input className="form-control" inputMode="numeric" maxLength="10" value={accountNumber} onChange={(event) => { setAccountNumber(event.target.value.replace(/\D/g, '')); setRecipient(null); }} placeholder="10-digit account number" required /><button className="btn btn-outline-secondary" type="button" disabled={accountNumber.length !== 10} onClick={lookup}>Verify</button></div></label>{recipient && <div className="recipient-confirm"><span className="avatar">{recipient.firstName[0]}{recipient.lastName[0]}</span><div><strong>{recipient.firstName} {recipient.lastName}</strong><small>Verified recipient · {recipient.accountNumber}</small></div><span className="verified">✓</span></div>}<label className="form-label mt-3">Amount<AmountInput className="amount-input" required value={amount} onChange={setAmount} placeholder="0.00" /></label><button className="btn btn-primary w-100 mt-4" disabled={busy || !recipient}>{busy ? 'Processing…' : 'Review and transfer'} <span>→</span></button></form></div></>;
 }
 
 function Bills() {

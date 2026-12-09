@@ -1,4 +1,4 @@
-# Cedar Banking
+# Nexus Banking
 
 A digital banking demo with a React/Bootstrap frontend and an Express/Mongoose API. It supports simulated transactions only: no payment gateway, bill provider, interest calculation, or real funds are connected.
 
