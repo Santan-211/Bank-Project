@@ -1,4 +1,4 @@
-# Northstar Banking
+# Cedar Banking
 
 A digital banking demo with a React/Bootstrap frontend and an Express/Mongoose API. It supports simulated transactions only: no payment gateway, bill provider, interest calculation, or real funds are connected.
 
@@ -38,7 +38,8 @@ A digital banking demo with a React/Bootstrap frontend and an Express/Mongoose A
 
 - Email/password registration and login, hashed passwords, signed JWT sessions, roles, and account status.
 - Unique generated 10-digit account numbers and authenticated customer profiles.
-- Simulated deposits, withdrawals, transfers, bill payments, loan disbursements/repayments, savings contributions, and fixed deposits.
+- Simulated deposits require administrator approval before they change a customer's balance; withdrawals, transfers, bill payments, loan disbursements/repayments, savings contributions, and fixed deposits are also simulated.
+- Customer account numbers are the 10-digit Nigerian phone number with its leading zero removed.
 - MongoDB transactions protect multi-document balance changes. Use MongoDB Atlas or another MongoDB replica set; standalone MongoDB does not support these transactions.
 - Admin overview, user/account management, transaction monitoring, loan review, and savings/fixed-deposit monitoring.
 

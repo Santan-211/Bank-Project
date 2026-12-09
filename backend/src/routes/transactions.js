@@ -25,21 +25,11 @@ router.get('/', async (req, res, next) => {
 router.post('/deposit', async (req, res, next) => {
   try {
     const amount = validateAmount(req.body.amount);
-    const session = await mongoose.startSession();
-    let transaction;
-    let balance;
-    try {
-      await session.withTransaction(async () => {
-        const user = await User.findById(req.user._id).session(session);
-        user.balance += amount;
-        balance = user.balance;
-        await user.save({ session });
-        [transaction] = await Transaction.create([{
-          user: user._id, type: 'DEPOSIT', amount, reference: createReference(), description: 'Simulated deposit'
-        }], { session });
-      });
-    } finally { await session.endSession(); }
-    res.status(201).json({ message: 'Deposit completed successfully.', transaction, balance });
+    const transaction = await Transaction.create({
+      user: req.user._id, type: 'DEPOSIT', amount, reference: createReference(),
+      description: 'Deposit request awaiting admin approval', status: 'PENDING'
+    });
+    res.status(201).json({ message: 'Deposit request submitted. It will be added to your balance after admin approval.', transaction });
   } catch (error) { next(error); }
 });
 

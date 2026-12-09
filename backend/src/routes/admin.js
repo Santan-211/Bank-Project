@@ -69,6 +69,42 @@ router.get('/transactions', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.get('/deposits', async (_req, res, next) => {
+  try {
+    const deposits = await Transaction.find({ type: 'DEPOSIT', status: 'PENDING' })
+      .populate('user', 'firstName lastName email phone accountNumber')
+      .sort({ createdAt: 1 }).limit(200).lean();
+    res.json({ deposits });
+  } catch (error) { next(error); }
+});
+
+router.patch('/deposits/:id', async (req, res, next) => {
+  try {
+    const status = String(req.body.status || '').toUpperCase();
+    if (!['SUCCESS', 'FAILED'].includes(status)) return res.status(400).json({ message: 'Choose approve or reject for this deposit.' });
+    const session = await mongoose.startSession();
+    let reviewed;
+    try {
+      await session.withTransaction(async () => {
+        const deposit = await Transaction.findOne({ _id: req.params.id, type: 'DEPOSIT', status: 'PENDING' }).session(session);
+        if (!deposit) throw createHttpError(409, 'This deposit is no longer pending review.');
+        if (status === 'SUCCESS') {
+          const user = await User.findById(deposit.user).session(session);
+          if (!user || user.status !== 'ACTIVE') throw createHttpError(409, 'The customer account is not active.');
+          user.balance += deposit.amount;
+          await user.save({ session });
+        }
+        deposit.status = status;
+        deposit.description = status === 'SUCCESS' ? 'Deposit approved by admin' : 'Deposit request rejected by admin';
+        deposit.metadata = { ...deposit.metadata, reviewedAt: new Date(), reviewedBy: String(req.user._id) };
+        await deposit.save({ session });
+        reviewed = deposit;
+      });
+    } finally { await session.endSession(); }
+    res.json({ message: status === 'SUCCESS' ? 'Deposit approved and added to the account.' : 'Deposit rejected.', deposit: reviewed });
+  } catch (error) { next(error); }
+});
+
 router.get('/loans', async (_req, res, next) => {
   try { res.json({ loans: await Loan.find().populate('user', 'firstName lastName email accountNumber').sort({ createdAt: -1 }).lean() }); }
   catch (error) { next(error); }

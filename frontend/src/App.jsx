@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import api, { getErrorMessage } from './api.js';
 
@@ -101,18 +101,18 @@ function AuthPage({ mode, onAuth }) {
     ? <PasswordField key={name} label={label} required={required} autoComplete={name === 'confirmPassword' ? 'new-password' : register ? 'new-password' : 'current-password'} value={form[name]} onChange={(event) => setForm({ ...form, [name]: event.target.value })} />
     : <label className="form-label" key={name}>{label}<input className="form-control" type={type} required={required} value={form[name] || ''} onChange={(event) => setForm({ ...form, [name]: event.target.value })} /></label>;
   return <main className="auth-page">
-    <section className="auth-aside"><div className="brand"><span className="brand-mark">N</span> northstar</div><div className="auth-pitch"><span className="eyebrow">MONEY, MADE CLEAR</span><h1>Your finances.<br />Moving forward.</h1><p>One calm place to manage your everyday banking, savings and plans.</p><div className="auth-note">Built for your next chapter <span>↗</span></div></div><div className="aside-footer">A smarter way to bank · Nigeria</div></section>
-    <section className="auth-content"><div className="auth-form-wrap"><span className="eyebrow">{register ? 'GET STARTED' : 'WELCOME BACK'}</span><h2>{register ? 'Open your account' : 'Sign in to Northstar'}</h2><p className="muted">{register ? 'A better banking experience begins here.' : 'Enter your details to access your account.'}</p>
+    <section className="auth-aside"><div className="brand"><span className="brand-mark">C</span> cedar</div><div className="auth-pitch"><span className="eyebrow">MONEY, MADE CLEAR</span><h1>Your finances.<br />Moving forward.</h1><p>One calm place to manage your everyday banking, savings and plans.</p><div className="auth-note">Built for your next chapter <span>↗</span></div></div><div className="aside-footer">A smarter way to bank · Nigeria</div></section>
+    <section className="auth-content"><div className="auth-form-wrap"><span className="eyebrow">{register ? 'GET STARTED' : 'WELCOME BACK'}</span><h2>{register ? 'Open your account' : 'Sign in to Cedar'}</h2><p className="muted">{register ? 'A better banking experience begins here.' : 'Enter your details to access your account.'}</p>
       {error && <div className="alert alert-danger py-2">{error}</div>}
       <form onSubmit={submit} className="auth-form">
         {register && <div className="form-row">{field('firstName', 'First name')}{field('lastName', 'Last name')}</div>}
         {field('email', 'Email address', 'email')}
-        {register && <div className="form-row">{field('phone', 'Phone number', 'tel')}{field('dateOfBirth', 'Date of birth', 'date')}</div>}
+        {register && <div className="form-row">{field('phone', 'Nigerian phone number', 'tel')}{field('dateOfBirth', 'Date of birth', 'date')}</div>}
         {field('password', 'Password', 'password')}
         {register && field('confirmPassword', 'Confirm password', 'password')}
         <button className="btn btn-primary w-100 mt-2" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'} <span>→</span></button>
       </form>
-      <p className="auth-switch">{register ? 'Already banking with us?' : 'New to Northstar?'} <Link to={register ? '/login' : '/register'}>{register ? 'Sign in' : 'Create an account'}</Link></p>
+      <p className="auth-switch">{register ? 'Already banking with us?' : 'New to Cedar?'} <Link to={register ? '/login' : '/register'}>{register ? 'Sign in' : 'Create an account'}</Link></p>
       <p className="fine-print">Secure demo environment. Deposits and bill payments are simulated.</p>
     </div></section>
   </main>;
@@ -129,17 +129,17 @@ function Workspace({ user, onUser, onSignOut }) {
   const admin = user.role === 'ADMIN';
   return <div className="app-shell">
     <aside className="sidebar">
-      <Link to={admin ? '/admin' : '/dashboard'} className="brand"><span className="brand-mark">N</span> northstar</Link>
+      <Link to={admin ? '/admin' : '/dashboard'} className="brand"><span className="brand-mark">C</span> cedar</Link>
       <div className="sidebar-section">{admin ? 'ADMINISTRATION' : 'YOUR BANK'}</div>
-      {(admin ? [['Overview', '/admin', 'overview'], ['Customers', '/admin/users', 'customers'], ['Transactions', '/admin/transactions', 'activity'], ['Loan requests', '/admin/loans', 'loan'], ['Savings & deposits', '/admin/products', 'savings']] : userNav).map(([label, path, icon]) => <NavLink key={path} to={path} end={path === '/admin'} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}><span className="nav-icon"><Icon name={icon} size={17} /></span>{label}</NavLink>)}
+      {(admin ? [['Overview', '/admin', 'overview'], ['Customers', '/admin/users', 'customers'], ['Deposit approvals', '/admin/deposits', 'deposit'], ['Transactions', '/admin/transactions', 'activity'], ['Loan requests', '/admin/loans', 'loan'], ['Savings & deposits', '/admin/products', 'savings']] : userNav).map(([label, path, icon]) => <NavLink key={path} to={path} end={path === '/admin'} className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}><span className="nav-icon"><Icon name={icon} size={17} /></span>{label}</NavLink>)}
       <div className="sidebar-bottom"><div className="support-card"><span>Need a hand?</span><small>Our team is here for you.</small><a href="mailto:support@example.com">Contact support <Icon name="arrow" size={13} /></a></div><button className="nav-item signout" onClick={onSignOut}><span className="nav-icon"><Icon name="logout" size={17} /></span> Sign out</button></div>
     </aside>
-    <main className="main-area"><header className="topbar"><div className="mobile-brand"><span className="brand-mark">N</span> northstar</div><span className="topbar-date">{new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' })}</span><div className="user-chip"><span className="avatar">{user.firstName?.[0]}{user.lastName?.[0]}</span><div><strong>{user.firstName} {user.lastName}</strong><small>{admin ? 'Administrator' : 'Personal account'}</small></div></div></header>
+    <main className="main-area"><header className="topbar"><div className="mobile-brand"><span className="brand-mark">C</span> cedar</div><span className="topbar-date">{new Date().toLocaleDateString('en-NG', { weekday: 'long', day: 'numeric', month: 'long' })}</span><div className="user-chip"><span className="avatar">{user.firstName?.[0]}{user.lastName?.[0]}</span><div><strong>{user.firstName} {user.lastName}</strong><small>{admin ? 'Administrator' : 'Personal account'}</small></div></div></header>
       <div className="content"><Routes>
         <Route path="/dashboard" element={<Dashboard user={user} />} />
         <Route path="/account" element={<Account user={user} />} />
         <Route path="/transactions" element={<Transactions />} />
-        <Route path="/deposit" element={<MoneyAction title="Deposit" description="Add funds to your account using our simulated deposit service." action="Deposit funds" endpoint="/transactions/deposit" type="deposit" />} />
+        <Route path="/deposit" element={<MoneyAction title="Deposit" description="Request a simulated deposit. Funds are credited only after an administrator reviews and approves it." action="Request deposit" endpoint="/transactions/deposit" type="deposit" />} />
         <Route path="/withdraw" element={<MoneyAction title="Withdraw" description="Move money out of your account." action="Withdraw funds" endpoint="/transactions/withdraw" type="withdraw" />} />
         <Route path="/transfer" element={<Transfer />} />
         <Route path="/bills" element={<Bills />} />
@@ -150,6 +150,7 @@ function Workspace({ user, onUser, onSignOut }) {
         {admin && <>
           <Route path="/admin" element={<AdminOverview />} />
           <Route path="/admin/users" element={<AdminUsers />} />
+          <Route path="/admin/deposits" element={<AdminDeposits />} />
           <Route path="/admin/transactions" element={<AdminTransactions />} />
           <Route path="/admin/loans" element={<AdminLoans />} />
           <Route path="/admin/products" element={<AdminProducts />} />
@@ -214,7 +215,7 @@ function TransactionTable({ transactions, admin = false }) {
 }
 
 function Account({ user }) {
-  return <><PageHeading eyebrow="MY ACCOUNT" title="Account details" description="Your account information and current status." /><div className="panel account-detail"><div className="detail-emblem">N</div><h2>{user.firstName} {user.lastName}</h2><p className="muted">Northstar everyday account</p><div className="detail-grid">{[['Account number',user.accountNumber],['Email',user.email],['Phone',user.phone],['Date of birth',formatDate(user.dateOfBirth)],['Account type','Personal'],['Status',user.status]].map(([key,value])=><div key={key}><small>{key}</small><strong>{value}</strong></div>)}</div></div></>;
+  return <><PageHeading eyebrow="MY ACCOUNT" title="Account details" description="Your account information and current status." /><div className="panel account-detail"><div className="detail-emblem">C</div><h2>{user.firstName} {user.lastName}</h2><p className="muted">Cedar everyday account</p><div className="detail-grid">{[['Account number',user.accountNumber],['Email',user.email],['Phone',user.phone],['Date of birth',formatDate(user.dateOfBirth)],['Account type','Personal'],['Status',user.status]].map(([key,value])=><div key={key}><small>{key}</small><strong>{value}</strong></div>)}</div></div></>;
 }
 
 function Transactions() {
@@ -229,8 +230,8 @@ function MoneyAction({ title, description, action, endpoint }) {
   const { notice, setNotice, run } = useNotice();
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
-  async function submit(event) { event.preventDefault(); setBusy(true); await run(() => api.post(endpoint, { amount: Number(amount) })); setAmount(''); setBusy(false); }
-  return <><PageHeading eyebrow="MOVE MONEY" title={title} description={description} /><Notice notice={notice} setNotice={setNotice} /><div className="form-card"><div className="form-card-icon"><Icon name={title === 'Deposit' ? 'deposit' : 'withdraw'} /></div><h2>{action}</h2><p className="muted">Enter an amount in Nigerian naira.</p><form onSubmit={submit}><label className="form-label">Amount<AmountInput className="amount-input" required value={amount} onChange={setAmount} placeholder="0.00" /></label><small className="form-text">Maximum transaction ₦100,000,000</small><button className="btn btn-primary w-100 mt-4" disabled={busy}>{busy ? 'Processing…' : action} <span>→</span></button></form></div></>;
+  async function submit(event) { event.preventDefault(); setBusy(true); const result = await run(() => api.post(endpoint, { amount: Number(amount) })); if (result) setAmount(''); setBusy(false); }
+  return <><PageHeading eyebrow="MOVE MONEY" title={title} description={description} /><Notice notice={notice} setNotice={setNotice} /><div className="form-card"><div className="form-card-icon"><Icon name={title === 'Deposit' ? 'deposit' : 'withdraw'} /></div><h2>{action}</h2><p className="muted">Enter an amount in Nigerian naira.</p>{title === 'Deposit' && <div className="alert alert-warning small">This is a simulated deposit request. Your balance will not change until an administrator approves it.</div>}<form onSubmit={submit}><label className="form-label">Amount<AmountInput className="amount-input" required value={amount} onChange={setAmount} placeholder="0.00" /></label><small className="form-text">Maximum transaction ₦100,000,000</small><button className="btn btn-primary w-100 mt-4" disabled={busy}>{busy ? 'Processing…' : action} <span>→</span></button></form></div></>;
 }
 
 function Transfer() {
@@ -252,7 +253,7 @@ function Transfer() {
     if (result) { setAmount(''); setRecipient(null); setAccountNumber(''); }
     setBusy(false);
   }
-  return <><PageHeading eyebrow="MOVE MONEY" title="Transfer" description="Send funds securely to another Northstar account." /><Notice notice={notice} setNotice={setNotice} /><div className="form-card"><div className="form-card-icon"><Icon name="transfer" /></div><h2>Make a transfer</h2><form onSubmit={submit}><label className="form-label">Recipient account number<div className="input-group"><input className="form-control" inputMode="numeric" maxLength="10" value={accountNumber} onChange={(event) => { setAccountNumber(event.target.value.replace(/\D/g, '')); setRecipient(null); }} placeholder="10-digit account number" required /><button className="btn btn-outline-secondary" type="button" disabled={accountNumber.length !== 10} onClick={lookup}>Verify</button></div></label>{recipient && <div className="recipient-confirm"><span className="avatar">{recipient.firstName[0]}{recipient.lastName[0]}</span><div><strong>{recipient.firstName} {recipient.lastName}</strong><small>Verified recipient · {recipient.accountNumber}</small></div><span className="verified">✓</span></div>}<label className="form-label mt-3">Amount<AmountInput className="amount-input" required value={amount} onChange={setAmount} placeholder="0.00" /></label><button className="btn btn-primary w-100 mt-4" disabled={busy || !recipient}>{busy ? 'Processing…' : 'Review and transfer'} <span>→</span></button></form></div></>;
+  return <><PageHeading eyebrow="MOVE MONEY" title="Transfer" description="Send funds securely to another Cedar account." /><Notice notice={notice} setNotice={setNotice} /><div className="form-card"><div className="form-card-icon"><Icon name="transfer" /></div><h2>Make a transfer</h2><form onSubmit={submit}><label className="form-label">Recipient account number<div className="input-group"><input className="form-control" inputMode="numeric" maxLength="10" value={accountNumber} onChange={(event) => { setAccountNumber(event.target.value.replace(/\D/g, '')); setRecipient(null); }} placeholder="10-digit account number" required /><button className="btn btn-outline-secondary" type="button" disabled={accountNumber.length !== 10} onClick={lookup}>Verify</button></div></label>{recipient && <div className="recipient-confirm"><span className="avatar">{recipient.firstName[0]}{recipient.lastName[0]}</span><div><strong>{recipient.firstName} {recipient.lastName}</strong><small>Verified recipient · {recipient.accountNumber}</small></div><span className="verified">✓</span></div>}<label className="form-label mt-3">Amount<AmountInput className="amount-input" required value={amount} onChange={setAmount} placeholder="0.00" /></label><button className="btn btn-primary w-100 mt-4" disabled={busy || !recipient}>{busy ? 'Processing…' : 'Review and transfer'} <span>→</span></button></form></div></>;
 }
 
 function Bills() {
@@ -331,6 +332,15 @@ function AdminTransactions() {
   const [error, setError] = useState('');
   useEffect(() => { api.get('/admin/transactions').then(({ data }) => setTransactions(data.transactions)).catch((requestError) => setError(getErrorMessage(requestError))); }, []);
   return <><PageHeading eyebrow="ADMINISTRATION" title="All transactions" description="Recent platform-wide transaction activity." />{error && <div className="alert alert-danger">{error}</div>}<TransactionTable transactions={transactions} admin /></>;
+}
+
+function AdminDeposits() {
+  const { notice, setNotice, run } = useNotice();
+  const [deposits, setDeposits] = useState([]);
+  async function load() { try { const { data } = await api.get('/admin/deposits'); setDeposits(data.deposits); } catch (error) { setNotice({ type: 'error', text: getErrorMessage(error) }); } }
+  useEffect(() => { load(); }, []);
+  async function review(deposit, status) { const result = await run(() => api.patch(`/admin/deposits/${deposit._id}`, { status })); if (result) load(); }
+  return <><PageHeading eyebrow="ADMINISTRATION" title="Deposit approvals" description="Review simulated deposit requests. Approval credits the customer’s balance." /><Notice notice={notice} setNotice={setNotice} />{deposits.length === 0 ? <div className="empty-state"><strong>No pending deposit requests</strong><p>New requests will appear here for review.</p></div> : <div className="loan-list">{deposits.map((deposit) => <div className="loan-card" key={deposit._id}><div className="d-flex justify-content-between align-items-start"><div><strong>{deposit.user?.firstName} {deposit.user?.lastName}</strong><small className="d-block muted">{deposit.user?.email} · {deposit.user?.accountNumber}</small></div><span className="status-pill pending">PENDING</span></div><h3>{currency.format(deposit.amount)}</h3><small>Requested {formatDate(deposit.createdAt)} · {deposit.reference}</small><div className="mt-3 d-flex gap-2"><button className="btn btn-sm btn-primary" onClick={() => review(deposit, 'SUCCESS')}>Approve and credit</button><button className="btn btn-sm btn-outline-danger" onClick={() => review(deposit, 'FAILED')}>Reject</button></div></div>)}</div>}</>;
 }
 
 function AdminLoans() {

@@ -6,12 +6,12 @@ import { protect } from '../middleware/auth.js';
 
 const router = Router();
 
-async function newAccountNumber() {
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const candidate = String(Math.floor(1000000000 + Math.random() * 9000000000));
-    if (!await User.exists({ accountNumber: candidate })) return candidate;
-  }
-  throw new Error('Unable to allocate an account number. Please try again.');
+function normalizeNigerianPhone(value) {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (digits.startsWith('234')) digits = `0${digits.slice(3)}`;
+  if (digits.length === 10) digits = `0${digits}`;
+  if (!/^0\d{10}$/.test(digits)) return null;
+  return digits;
 }
 
 function publicUser(user) {
@@ -39,20 +39,21 @@ router.post('/register', async (req, res, next) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) {
       return res.status(400).json({ message: 'Enter a valid email address and a password of at least 8 characters.' });
     }
-    if (!/^\+?[0-9\s()-]{7,20}$/.test(phone) || Number.isNaN(Date.parse(dateOfBirth)) || new Date(dateOfBirth) >= new Date()) {
-      return res.status(400).json({ message: 'Enter a valid phone number and date of birth.' });
+    const normalizedPhone = normalizeNigerianPhone(phone);
+    if (!normalizedPhone || Number.isNaN(Date.parse(dateOfBirth)) || new Date(dateOfBirth) >= new Date()) {
+      return res.status(400).json({ message: 'Enter a valid Nigerian phone number and date of birth.' });
     }
-    if (await User.exists({ $or: [{ email: email.toLowerCase().trim() }, { phone: phone.trim() }] })) {
+    if (await User.exists({ $or: [{ email: email.toLowerCase().trim() }, { phone: normalizedPhone }, { accountNumber: normalizedPhone.slice(1) }] })) {
       return res.status(409).json({ message: 'That email address or phone number is already registered.' });
     }
     const user = await User.create({
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       email: email.trim().toLowerCase(),
-      phone: phone.trim(),
+      phone: normalizedPhone,
       dateOfBirth: new Date(dateOfBirth),
       password: await bcrypt.hash(password, 12),
-      accountNumber: await newAccountNumber()
+      accountNumber: normalizedPhone.slice(1)
     });
     const token = jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { expiresIn: '12h' });
     res.status(201).json({ token, user: publicUser(user) });
@@ -87,8 +88,11 @@ router.patch('/me', protect, async (req, res, next) => {
     if (!Object.keys(updates).length || Object.values(updates).some((value) => !value)) {
       return res.status(400).json({ message: 'Provide a valid first name, last name, or phone number to update.' });
     }
-    if (updates.phone && !/^\+?[0-9\s()-]{7,20}$/.test(updates.phone)) {
-      return res.status(400).json({ message: 'Enter a valid phone number.' });
+    if (updates.phone) {
+      const normalizedPhone = normalizeNigerianPhone(updates.phone);
+      if (!normalizedPhone) return res.status(400).json({ message: 'Enter a valid Nigerian phone number.' });
+      updates.phone = normalizedPhone;
+      updates.accountNumber = normalizedPhone.slice(1);
     }
     Object.assign(req.user, updates);
     await req.user.save();
