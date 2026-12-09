@@ -10,9 +10,13 @@ import transactionRoutes from './routes/transactions.js';
 import loanRoutes from './routes/loans.js';
 import productRoutes from './routes/products.js';
 import adminRoutes from './routes/admin.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const app = express();
-app.use(helmet());
+const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
+const frontendDist = path.resolve(currentDirectory, '../../frontend/dist');
+app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173' }));
 app.use(express.json({ limit: '20kb' }));
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }), authRoutes);
@@ -22,6 +26,11 @@ app.use('/api/loans', loanRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/admin', adminRoutes);
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
+app.use(express.static(frontendDist));
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api/')) return next();
+  res.sendFile(path.join(frontendDist, 'index.html'));
+});
 app.use((err, _req, res, _next) => {
   console.error(err);
   const status = err.status || 500;
