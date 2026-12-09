@@ -187,6 +187,13 @@ function useNotice() {
   return { notice, setNotice, run };
 }
 
+function askTransactionPin() {
+  const pin = window.prompt('Enter your 4-digit transaction PIN');
+  if (pin === null) return null;
+  if (!/^\d{4}$/.test(pin)) { window.alert('PIN must be exactly four digits.'); return null; }
+  return pin;
+}
+
 function Dashboard({ user }) {
   const [summary, setSummary] = useState(null);
   const [error, setError] = useState('');
@@ -231,7 +238,7 @@ function MoneyAction({ title, description, action, endpoint }) {
   const { notice, setNotice, run } = useNotice();
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
-  async function submit(event) { event.preventDefault(); setBusy(true); const result = await run(() => api.post(endpoint, { amount: Number(amount) })); if (result) setAmount(''); setBusy(false); }
+  async function submit(event) { event.preventDefault(); const pin = askTransactionPin(); if (!pin) return; setBusy(true); const result = await run(() => api.post(endpoint, { amount: Number(amount), pin })); if (result) setAmount(''); setBusy(false); }
   return <><PageHeading eyebrow="MOVE MONEY" title={title} description={description} /><Notice notice={notice} setNotice={setNotice} /><div className="form-card"><div className="form-card-icon"><Icon name={title === 'Deposit' ? 'deposit' : 'withdraw'} /></div><h2>{action}</h2><p className="muted">Enter an amount in Nigerian naira.</p>{title === 'Deposit' && <div className="alert alert-warning small">This is a simulated deposit request. Your balance will not change until an administrator approves it.</div>}<form onSubmit={submit}><label className="form-label">Amount<AmountInput className="amount-input" required value={amount} onChange={setAmount} placeholder="0.00" /></label><small className="form-text">Maximum transaction ₦100,000,000</small><button className="btn btn-primary w-100 mt-4" disabled={busy}>{busy ? 'Processing…' : action} <span>→</span></button></form></div></>;
 }
 
@@ -249,8 +256,9 @@ function Transfer() {
   async function submit(event) {
     event.preventDefault(); if (!recipient) return setNotice({ type: 'error', text: 'Verify the recipient account before transferring.' });
     if (!window.confirm(`Transfer ${currency.format(Number(amount))} to ${recipient.firstName} ${recipient.lastName}?`)) return;
+    const pin = askTransactionPin(); if (!pin) return;
     setBusy(true);
-    const result = await run(() => api.post('/transactions/transfer', { accountNumber, amount: Number(amount) }));
+    const result = await run(() => api.post('/transactions/transfer', { accountNumber, amount: Number(amount), pin }));
     if (result) { setAmount(''); setRecipient(null); setAccountNumber(''); }
     setBusy(false);
   }
@@ -280,18 +288,20 @@ function Friends() {
   }
   async function moneyAction(request, status) {
     if (status === 'PAID' && !window.confirm(`Pay ${currency.format(request.amount)} to ${request.requester.firstName} ${request.requester.lastName}?`)) return;
-    setBusy(true); const result = await run(() => api.patch(`/friends/money-requests/${request._id}`, { status })); if (result) load(); setBusy(false);
+    const pin = status === 'PAID' ? askTransactionPin() : undefined; if (status === 'PAID' && !pin) return;
+    setBusy(true); const result = await run(() => api.patch(`/friends/money-requests/${request._id}`, { status, pin })); if (result) load(); setBusy(false);
   }
   async function sendMoneyRequest(event) {
-    event.preventDefault(); const result = await run(() => api.post('/friends/money-requests', { ...money, amount: Number(money.amount) }));
+    event.preventDefault(); const pin = askTransactionPin(); if (!pin) return; const result = await run(() => api.post('/friends/money-requests', { ...money, amount: Number(money.amount), pin }));
     if (result) { setMoney({ friendId: '', amount: '', note: '' }); load(); }
   }
   async function sendToFriend() {
     const friend = data.friends.find((item) => item._id === money.friendId);
     if (!friend || !money.amount) return;
     if (!window.confirm(`Send ${currency.format(Number(money.amount))} to ${fullName(friend)} now?`)) return;
+    const pin = askTransactionPin(); if (!pin) return;
     setBusy(true);
-    const result = await run(() => api.post('/transactions/transfer', { accountNumber: friend.accountNumber, amount: Number(money.amount) }));
+    const result = await run(() => api.post('/transactions/transfer', { accountNumber: friend.accountNumber, amount: Number(money.amount), pin }));
     if (result) setMoney({ friendId: '', amount: '', note: '' });
     setBusy(false);
   }
@@ -323,7 +333,8 @@ function Bills() {
   async function submit(event) {
     event.preventDefault();
     if (!window.confirm(`Confirm ${form.category.toLowerCase()} payment of ${currency.format(Number(form.amount))}?`)) return;
-    const result = await run(() => api.post('/products/bills', form));
+    const pin = askTransactionPin(); if (!pin) return;
+    const result = await run(() => api.post('/products/bills', { ...form, pin }));
     if (result) setForm((current) => ({ ...current, accountId: '', amount: '' }));
   }
   const accountLabel = form.category === 'AIRTIME' ? 'Phone number' : form.category === 'ELECTRICITY' ? 'Meter number' : 'Betting account ID';
@@ -337,7 +348,7 @@ function Loans() {
   async function load() { try { const { data } = await api.get('/loans'); setLoans(data.loans); } catch (error) { setNotice({ type: 'error', text: getErrorMessage(error) }); } }
   useEffect(() => { load(); }, []);
   async function apply(event) { event.preventDefault(); const result = await run(() => api.post('/loans', { ...form, amount: Number(form.amount) })); if (result) { setForm({ amount: '', durationMonths: '12', reason: '' }); load(); } }
-  async function repay(loan) { const result = await run(() => api.post(`/loans/${loan._id}/repay`, { amount: loan.outstandingBalance })); if (result) load(); }
+  async function repay(loan) { const pin = askTransactionPin(); if (!pin) return; const result = await run(() => api.post(`/loans/${loan._id}/repay`, { amount: loan.outstandingBalance, pin })); if (result) load(); }
   return <><PageHeading eyebrow="BORROWING" title="Loans" description="Apply for support and track repayments from one place." /><Notice notice={notice} setNotice={setNotice} /><div className="split-layout"><div className="form-card"><h2>Apply for a loan</h2><p className="muted">Applications are reviewed by our banking team.</p><form onSubmit={apply}><label className="form-label">Requested amount<AmountInput required value={form.amount} onChange={(amount) => setForm({ ...form, amount })} placeholder="0.00" /></label><label className="form-label">Repayment duration<select className="form-select" value={form.durationMonths} onChange={(event) => setForm({ ...form, durationMonths: event.target.value })}>{[3,6,9,12,18,24,36,48,60].map((month)=><option key={month} value={month}>{month} months</option>)}</select></label><label className="form-label">Reason<textarea className="form-control" rows="3" maxLength="500" required value={form.reason} onChange={(event) => setForm({ ...form, reason: event.target.value })} placeholder="Tell us what you need the loan for" /></label><button className="btn btn-primary w-100">Submit application</button></form></div><div><h2 className="subheading">Your applications</h2>{loans.length === 0 ? <div className="empty-state">No loan applications yet.</div> : loans.map((loan)=><div className="loan-card" key={loan._id}><div className="d-flex justify-content-between"><strong>{currency.format(loan.amount)}</strong><span className={`status-pill ${loan.status.toLowerCase()}`}>{loan.status}</span></div><p>{loan.durationMonths} months · {loan.reason}</p>{loan.status === 'APPROVED' && <><small>Outstanding balance · {currency.format(loan.outstandingBalance)}</small><button className="btn btn-sm btn-outline-primary d-block mt-3" onClick={() => repay(loan)}>Repay in full</button></>}</div>)}</div></div></>;
 }
 
@@ -348,7 +359,7 @@ function Savings() {
   async function load() { try { const { data } = await api.get('/products/savings'); setPlans(data.plans); } catch (error) { setNotice({ type: 'error', text: getErrorMessage(error) }); } }
   useEffect(() => { load(); }, []);
   async function create(event) { event.preventDefault(); const result = await run(() => api.post('/products/savings', { ...form, targetAmount: Number(form.targetAmount), contributionAmount: Number(form.contributionAmount) })); if (result) { setForm({ name: '', targetAmount: '', contributionAmount: '', frequency: 'MONTHLY' }); load(); } }
-  async function contribute(plan) { const result = await run(() => api.post(`/products/savings/${plan._id}/contribute`)); if (result) load(); }
+  async function contribute(plan) { const pin = askTransactionPin(); if (!pin) return; const result = await run(() => api.post(`/products/savings/${plan._id}/contribute`, { pin })); if (result) load(); }
   return <><PageHeading eyebrow="SAVE WITH PURPOSE" title="Savings plans" description="Set a goal, build a habit, and track every contribution." /><Notice notice={notice} setNotice={setNotice} /><div className="split-layout"><div className="form-card"><h2>Create a savings plan</h2><form onSubmit={create}><label className="form-label">Plan name<input className="form-control" required maxLength="80" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="e.g. New laptop" /></label><label className="form-label">Savings target<AmountInput required value={form.targetAmount} onChange={(targetAmount) => setForm({ ...form, targetAmount })} /></label><label className="form-label">Contribution amount<AmountInput required value={form.contributionAmount} onChange={(contributionAmount) => setForm({ ...form, contributionAmount })} /></label><label className="form-label">Frequency<select className="form-select" value={form.frequency} onChange={(event) => setForm({ ...form, frequency: event.target.value })}><option value="WEEKLY">Weekly</option><option value="MONTHLY">Monthly</option></select></label><button className="btn btn-primary w-100">Create plan</button></form></div><div><h2 className="subheading">Your plans</h2>{plans.length === 0 ? <div className="empty-state">Your savings plans will appear here.</div> : plans.map((plan)=><div className="product-card" key={plan._id}><div className="d-flex justify-content-between"><strong>{plan.name}</strong><span className={`status-pill ${plan.status.toLowerCase()}`}>{plan.status}</span></div><p>{currency.format(plan.savedAmount)} saved of {currency.format(plan.targetAmount)}</p><div className="progress"><div className="progress-bar" style={{ width: `${Math.min(100, plan.savedAmount / plan.targetAmount * 100)}%` }} /></div><small>{plan.frequency.toLowerCase()} · {currency.format(plan.contributionAmount)} contribution</small>{plan.status === 'ACTIVE' && <button className="btn btn-sm btn-outline-primary d-block mt-3" onClick={() => contribute(plan)}>Add contribution</button>}</div>)}</div></div></>;
 }
 
@@ -358,7 +369,7 @@ function FixedDeposits() {
   const [form, setForm] = useState({ amount: '', durationMonths: '3' });
   async function load() { try { const { data } = await api.get('/products/fixed-deposits'); setDeposits(data.fixedDeposits); } catch (error) { setNotice({ type: 'error', text: getErrorMessage(error) }); } }
   useEffect(() => { load(); }, []);
-  async function create(event) { event.preventDefault(); const result = await run(() => api.post('/products/fixed-deposits', { ...form, amount: Number(form.amount), durationMonths: Number(form.durationMonths) })); if (result) { setForm({ amount: '', durationMonths: '3' }); load(); } }
+  async function create(event) { event.preventDefault(); const pin = askTransactionPin(); if (!pin) return; const result = await run(() => api.post('/products/fixed-deposits', { ...form, amount: Number(form.amount), durationMonths: Number(form.durationMonths), pin })); if (result) { setForm({ amount: '', durationMonths: '3' }); load(); } }
   async function claim(deposit) { const result = await run(() => api.post(`/products/fixed-deposits/${deposit._id}/claim`)); if (result) load(); }
   return <><PageHeading eyebrow="GROW YOUR MONEY" title="Fixed deposits" description="Set funds aside for a defined term. Your deposit becomes claimable at maturity." /><Notice notice={notice} setNotice={setNotice} /><div className="split-layout"><div className="form-card"><h2>Start a fixed deposit</h2><form onSubmit={create}><label className="form-label">Deposit amount<AmountInput required value={form.amount} onChange={(amount) => setForm({ ...form, amount })} /></label><label className="form-label">Term<select className="form-select" value={form.durationMonths} onChange={(event) => setForm({ ...form, durationMonths: event.target.value })}>{[1,3,6,9,12,18,24,36,48,60].map((month)=><option value={month} key={month}>{month} months</option>)}</select></label><div className="alert alert-info small">No interest rate is configured for this demo. Funds remain locked until maturity.</div><button className="btn btn-primary w-100">Create fixed deposit</button></form></div><div><h2 className="subheading">Your deposits</h2>{deposits.length === 0 ? <div className="empty-state">Your fixed deposits will appear here.</div> : deposits.map((deposit)=><div className="product-card" key={deposit._id}><div className="d-flex justify-content-between"><strong>{currency.format(deposit.amount)}</strong><span className={`status-pill ${deposit.status.toLowerCase()}`}>{deposit.status}</span></div><p>{deposit.durationMonths} months · matures {formatDate(deposit.maturityDate)}</p>{deposit.status === 'ACTIVE' && new Date(deposit.maturityDate) <= new Date() && <button className="btn btn-sm btn-outline-primary" onClick={() => claim(deposit)}>Claim deposit</button>}</div>)}</div></div></>;
 }
@@ -366,8 +377,16 @@ function FixedDeposits() {
 function Settings({ user, onUser }) {
   const { notice, setNotice, run } = useNotice();
   const [form, setForm] = useState({ firstName: user.firstName, lastName: user.lastName, phone: user.phone });
+  const [pinForm, setPinForm] = useState({ currentPin: '', pin: '', confirmPin: '' });
   async function save(event) { event.preventDefault(); const result = await run(() => api.patch('/auth/me', form)); if (result) onUser(result.user); }
-  return <><PageHeading eyebrow="PREFERENCES" title="Settings" description="Keep your personal details up to date." /><Notice notice={notice} setNotice={setNotice} /><div className="form-card"><h2>Personal information</h2><form onSubmit={save}><label className="form-label">Email address<input className="form-control" value={user.email} disabled /></label><label className="form-label">First name<input className="form-control" required value={form.firstName} onChange={(event) => setForm({ ...form, firstName: event.target.value })} /></label><label className="form-label">Last name<input className="form-control" required value={form.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} /></label><label className="form-label">Phone number<input className="form-control" required value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></label><button className="btn btn-primary w-100">Save changes</button></form></div></>;
+  async function savePin(event) {
+    event.preventDefault();
+    if (!/^\d{4}$/.test(pinForm.pin)) return setNotice({ type: 'error', text: 'PIN must be exactly four digits.' });
+    if (pinForm.pin !== pinForm.confirmPin) return setNotice({ type: 'error', text: 'PIN entries do not match.' });
+    const result = await run(() => api.put('/auth/me/pin', { currentPin: pinForm.currentPin, pin: pinForm.pin }));
+    if (result) setPinForm({ currentPin: '', pin: '', confirmPin: '' });
+  }
+  return <><PageHeading eyebrow="PREFERENCES" title="Settings" description="Keep your personal details and transaction security up to date." /><Notice notice={notice} setNotice={setNotice} /><div className="settings-grid"><div className="form-card"><h2>Personal information</h2><form onSubmit={save}><label className="form-label">Email address<input className="form-control" value={user.email} disabled /></label><label className="form-label">First name<input className="form-control" required value={form.firstName} onChange={(event) => setForm({ ...form, firstName: event.target.value })} /></label><label className="form-label">Last name<input className="form-control" required value={form.lastName} onChange={(event) => setForm({ ...form, lastName: event.target.value })} /></label><label className="form-label">Phone number<input className="form-control" required value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} /></label><button className="btn btn-primary w-100">Save changes</button></form></div><div className="form-card"><div className="form-card-icon"><Icon name="settings" /></div><h2>Transaction PIN</h2><p className="muted">Set a 4-digit PIN. You’ll enter it when sending money or paying bills.</p><form onSubmit={savePin}>{pinForm.currentPin !== undefined && <label className="form-label">Current PIN (only when changing an existing PIN)<input className="form-control" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength="4" autoComplete="off" value={pinForm.currentPin} onChange={(event) => setPinForm({ ...pinForm, currentPin: event.target.value.replace(/\D/g, '').slice(0, 4) })} /></label>}<label className="form-label">New 4-digit PIN<input className="form-control" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength="4" required value={pinForm.pin} onChange={(event) => setPinForm({ ...pinForm, pin: event.target.value.replace(/\D/g, '').slice(0, 4) })} /></label><label className="form-label">Confirm PIN<input className="form-control" type="password" inputMode="numeric" pattern="[0-9]{4}" maxLength="4" required value={pinForm.confirmPin} onChange={(event) => setPinForm({ ...pinForm, confirmPin: event.target.value.replace(/\D/g, '').slice(0, 4) })} /></label><button className="btn btn-primary w-100">Save transaction PIN</button></form></div></div></>;
 }
 
 function AdminOverview() {
