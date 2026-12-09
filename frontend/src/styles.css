@@ -445,3 +445,36 @@ body { background: #f3f5f1; color: var(--ink); }
 .quick-action:hover { color: #67477f; border-color: #d8c8e6; }
 @media (max-width: 900px) { .friends-grid { grid-template-columns: 1fr; } }
 @media (max-width: 580px) { .friends-panel, .request-panel { padding: 16px; } .friend-add { grid-template-columns: 1fr; } .friend-add .btn { width: 100%; } .money-request-row { flex-wrap: wrap; } .money-request-copy { flex-basis: calc(100% - 55px); } }
+
+/* Unified violet identity across authentication and banking screens. */
+:root { --green: #7041a6; --green-dark: #573181; --ink: #251b31; --muted: #81768e; --line: #e9e2ef; }
+body { background: #f7f4fa; color: var(--ink); }
+.auth-page { background: #fcfaff; }
+.auth-aside { background: radial-gradient(ellipse at 12% 90%, #8d60b648, transparent 38%), linear-gradient(145deg, #251833, #38234a 60%, #503266); }
+.auth-aside::after { border-color: #e7cffd20; box-shadow: 0 0 0 55px #e7cffd0b, 0 0 0 110px #e7cffd08; }
+.auth-aside .brand-mark { color: #42265a; background: #e2c8f6; }
+.auth-pitch .eyebrow { color: #d3b3ef; }
+.auth-note span { color: #d7b5f6; }
+.auth-content { background: radial-gradient(ellipse at 95% 0, #f1e5fa 0, transparent 35%), #fcfaff; }
+.auth-form-wrap { padding: 38px; border: 1px solid #eee7f3; border-radius: 20px; background: #fff; box-shadow: 0 22px 70px #39234a12; }
+.auth-form-wrap h2 { color: #2e203d; }
+.auth-form .form-control { border-radius: 10px; }
+.btn-primary { background: #7041a6; border-color: #7041a6; box-shadow: 0 5px 12px #7041a628; }
+.btn-primary:hover, .btn-primary:focus { background: #573181; border-color: #573181; }
+.auth-switch a, .text-link, .support-card a { color: #7041a6; }
+.nav-item.active { color: #674087; background: #f0e7f8; }
+.nav-item:hover { color: #7041a6; background: #f7f0fb; }
+.balance-card { background: radial-gradient(circle at 80% 0, #d5b4f32b 0, transparent 28%), linear-gradient(115deg, #30213e, #493157 65%, #69467a); }
+.balance-actions .btn-light { background: #ead8fa; color: #392949; }
+.avatar, .stat-icon.mint, .quick-action > span, .form-card-icon, .detail-emblem, .tx-icon.positive { color: #7041a6; background: #f0e7f8; }
+.stat-icon.blue { color: #5b64a5; background: #ececff; }
+.stat-icon.sand { color: #987341; background: #fbf2e5; }
+.quick-action:hover { color: #7041a6; border-color: #d8c8e6; }
+.bill-tabs button.selected { color: #7041a6; }
+.progress-bar { background: linear-gradient(90deg, #7041a6, #c49ce8); }
+.password-toggle:hover { color: #7041a6; background: #f0e7f8; }
+.status-pill.paid { color: #68478a; background: #f0e7f8; }
+.recipient-confirm { border-color: #e5d8ef; background: #fbf8fd; }
+.btn-outline-primary { color: #7041a6; border-color: #c9b1dc; }
+.btn-outline-primary:hover { color: #fff; background: #7041a6; border-color: #7041a6; }
+@media (max-width: 680px) { .auth-page { grid-template-columns: 1fr; } .auth-aside { min-height: 220px; padding: 24px 7%; } .auth-pitch { margin: 32px 0 0; } .auth-pitch h1 { font-size: 38px; } .auth-pitch p, .auth-note, .aside-footer { display: none; } .auth-content { padding: 22px; } .auth-form-wrap { padding: 26px 20px; } }
