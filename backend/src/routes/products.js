@@ -5,7 +5,7 @@ import SavingsPlan from '../models/SavingsPlan.js';
 import Transaction from '../models/Transaction.js';
 import User from '../models/User.js';
 import { protect } from '../middleware/auth.js';
-import { createHttpError, createReference, validateAmount } from '../utils/banking.js';
+import { createHttpError, createReference, validateAmount, verifyTransactionPin } from '../utils/banking.js';
 
 const router = Router();
 router.use(protect);
@@ -31,6 +31,7 @@ router.post('/savings', async (req, res, next) => {
 
 router.post('/savings/:id/contribute', async (req, res, next) => {
   try {
+    await verifyTransactionPin(req.user._id, req.body.pin);
     const requestedAmount = req.body.amount === undefined ? undefined : validateAmount(req.body.amount);
     const session = await mongoose.startSession();
     let planResult;
@@ -65,6 +66,7 @@ router.get('/fixed-deposits', async (req, res, next) => {
 
 router.post('/fixed-deposits', async (req, res, next) => {
   try {
+    await verifyTransactionPin(req.user._id, req.body.pin);
     const amount = validateAmount(req.body.amount);
     const durationMonths = Number(req.body.durationMonths);
     if (!Number.isInteger(durationMonths) || durationMonths < 1 || durationMonths > 60) {
@@ -129,6 +131,7 @@ const billOptions = {
 
 router.post('/bills', async (req, res, next) => {
   try {
+    await verifyTransactionPin(req.user._id, req.body.pin);
     const category = String(req.body.category || '').toUpperCase();
     const provider = String(req.body.provider || '');
     const accountId = String(req.body.accountId || '').trim();

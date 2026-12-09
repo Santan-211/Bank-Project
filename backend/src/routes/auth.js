@@ -103,4 +103,19 @@ router.patch('/me', protect, async (req, res, next) => {
   }
 });
 
+router.put('/me/pin', protect, async (req, res, next) => {
+  try {
+    const pin = String(req.body.pin || '');
+    const currentPin = String(req.body.currentPin || '');
+    if (!/^\d{4}$/.test(pin)) return res.status(400).json({ message: 'Choose a four-digit PIN.' });
+    const account = await User.findById(req.user._id).select('+transactionPin');
+    if (account.transactionPin && (!/^\d{4}$/.test(currentPin) || !(await bcrypt.compare(currentPin, account.transactionPin)))) {
+      return res.status(401).json({ message: 'Current transaction PIN is incorrect.' });
+    }
+    account.transactionPin = await bcrypt.hash(pin, 12);
+    await account.save();
+    res.json({ message: 'Transaction PIN saved.' });
+  } catch (error) { next(error); }
+});
+
 export default router;

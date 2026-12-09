@@ -4,7 +4,7 @@ import Loan from '../models/Loan.js';
 import Transaction from '../models/Transaction.js';
 import User from '../models/User.js';
 import { protect } from '../middleware/auth.js';
-import { createHttpError, createReference, validateAmount } from '../utils/banking.js';
+import { createHttpError, createReference, validateAmount, verifyTransactionPin } from '../utils/banking.js';
 
 const router = Router();
 router.use(protect);
@@ -31,6 +31,7 @@ router.post('/', async (req, res, next) => {
 
 router.post('/:id/repay', async (req, res, next) => {
   try {
+    await verifyTransactionPin(req.user._id, req.body.pin);
     const requestedAmount = validateAmount(req.body.amount);
     const session = await mongoose.startSession();
     let remaining;

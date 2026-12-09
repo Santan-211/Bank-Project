@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
   phone: { type: String, required: true, unique: true, trim: true },
   dateOfBirth: { type: Date, required: true },
   password: { type: String, required: true, select: false },
+  transactionPin: { type: String, select: false },
   accountNumber: { type: String, required: true, unique: true },
   friends: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   balance: { type: Number, default: 0, min: 0 },

@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import bcrypt from 'bcryptjs';
+import User from '../models/User.js';
 
 export function createReference() {
   return `TX${Date.now()}${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
@@ -19,4 +21,12 @@ export function createHttpError(status, message) {
   const error = new Error(message);
   error.status = status;
   return error;
+}
+
+export async function verifyTransactionPin(userId, value) {
+  const pin = String(value || '');
+  if (!/^\d{4}$/.test(pin)) throw createHttpError(400, 'Enter your four-digit transaction PIN.');
+  const user = await User.findById(userId).select('+transactionPin');
+  if (!user?.transactionPin) throw createHttpError(403, 'Set up a transaction PIN in Settings before making payments.');
+  if (!(await bcrypt.compare(pin, user.transactionPin))) throw createHttpError(401, 'Transaction PIN is incorrect.');
 }

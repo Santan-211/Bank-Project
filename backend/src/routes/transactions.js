@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Transaction from '../models/Transaction.js';
 import { protect } from '../middleware/auth.js';
-import { createHttpError, createReference, validateAmount } from '../utils/banking.js';
+import { createHttpError, createReference, validateAmount, verifyTransactionPin } from '../utils/banking.js';
 
 const router = Router();
 router.use(protect);
@@ -35,6 +35,7 @@ router.post('/deposit', async (req, res, next) => {
 
 router.post('/withdraw', async (req, res, next) => {
   try {
+    await verifyTransactionPin(req.user._id, req.body.pin);
     const amount = validateAmount(req.body.amount);
     const session = await mongoose.startSession();
     let transaction;
@@ -57,6 +58,7 @@ router.post('/withdraw', async (req, res, next) => {
 
 router.post('/transfer', async (req, res, next) => {
   try {
+    await verifyTransactionPin(req.user._id, req.body.pin);
     const amount = validateAmount(req.body.amount);
     const accountNumber = String(req.body.accountNumber || '');
     if (!/^\d{10}$/.test(accountNumber)) throw createHttpError(400, 'Recipient account number must contain 10 digits.');

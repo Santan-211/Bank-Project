@@ -5,7 +5,7 @@ import FriendRequest from '../models/FriendRequest.js';
 import MoneyRequest from '../models/MoneyRequest.js';
 import Transaction from '../models/Transaction.js';
 import { protect } from '../middleware/auth.js';
-import { createHttpError, createReference, validateAmount } from '../utils/banking.js';
+import { createHttpError, createReference, validateAmount, verifyTransactionPin } from '../utils/banking.js';
 
 const router = Router();
 router.use(protect);
@@ -80,6 +80,7 @@ router.get('/money-requests', async (req, res, next) => {
 
 router.post('/money-requests', async (req, res, next) => {
   try {
+    await verifyTransactionPin(req.user._id, req.body.pin);
     const amount = validateAmount(req.body.amount);
     const recipient = await User.findOne({ _id: req.body.friendId, friends: req.user._id, status: 'ACTIVE', role: 'USER' });
     if (!recipient) throw createHttpError(404, 'Choose one of your active friends.');
@@ -90,6 +91,7 @@ router.post('/money-requests', async (req, res, next) => {
 
 router.patch('/money-requests/:id', async (req, res, next) => {
   try {
+    if (req.body.status === 'PAID') await verifyTransactionPin(req.user._id, req.body.pin);
     if (!['PAID', 'DECLINED'].includes(req.body.status)) throw createHttpError(400, 'Choose pay or decline.');
     const session = await mongoose.startSession();
     let transaction;
